@@ -25,11 +25,12 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:redis-svc}
+      host: ${REDIS_HOST:redis-svc}              # 主库，写模板走这里
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:123456}
       database: 0
       timeout: 3000ms
+      replica-host: ${REDIS_REPLICA_HOST:redis-replica-svc}   # 从库，读模板走这里
 
   rabbitmq:
     host: ${RABBITMQ_HOST:rabbitmq-svc}

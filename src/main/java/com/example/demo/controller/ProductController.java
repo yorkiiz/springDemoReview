@@ -34,29 +34,37 @@ public class ProductController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") BigDecimal minPrice,
-            @RequestParam(defaultValue = "0") BigDecimal maxPrice) {
-        
+            @RequestParam(defaultValue = "0") BigDecimal maxPrice,
+            @RequestParam(required = false) String sort) {
+
         Page<Product> page = new Page<>(pageNum, pageSize);
-        
+
         QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
-        
+
         if (StringUtils.hasText(keyword)) {
-            queryWrapper.and(wrapper -> 
+            queryWrapper.and(wrapper ->
                 wrapper.like("name", keyword)
                        .or()
                        .like("description", keyword)
             );
         }
-        
+
         if (minPrice.compareTo(BigDecimal.ZERO) > 0) {
             queryWrapper.ge("price", minPrice);
         }
-        
+
         if (maxPrice.compareTo(BigDecimal.ZERO) > 0) {
             queryWrapper.le("price", maxPrice);
         }
-        
-        queryWrapper.orderByDesc("create_time");
+
+        // 排序走白名单，防止 SQL 注入；默认按上架时间倒序
+        if ("priceDesc".equals(sort)) {
+            queryWrapper.orderByDesc("price");
+        } else if ("priceAsc".equals(sort)) {
+            queryWrapper.orderByAsc("price");
+        } else {
+            queryWrapper.orderByDesc("create_time");
+        }
         
         Page<Product> result = productMapper.selectPage(page, queryWrapper);
         return Result.success(result);
